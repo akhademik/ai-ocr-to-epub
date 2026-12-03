@@ -1,0 +1,5 @@
+@@ *TẬP 1*
+Nội dung tập một có chú thích{tap1-1} và câu kéo dài.
+
+Chú thích:
+{tap1-1} Chú thích của tập 1.

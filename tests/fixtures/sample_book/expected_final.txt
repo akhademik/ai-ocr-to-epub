@@ -1,0 +1,17 @@
+*TÁC GIẢ MẪU*
+@@ *CUỐN SÁCH MẪU*
+Nhà xuất bản Thử Nghiệm.
+Đây là đoạn văn đầu tiên có chú thích{1} và câu này bị ngắt dòng ở giữa trang.
+Anh ấy nói nhỏ:
+“Ở đó họ sẽ không biết lai lịch của ông.
+“Tôi thì muốn đi,” tôi nói.
+[hinh-1-p3]
+Đoạn tiếp theo có chữ /in nghiêng/ và *in đậm*, cuối trang không dấu câu
+- Ừ, đi thôi!
+###
+Sau ngắt cảnh là đoạn văn bình thường nối sang trang cuối cùng của mẫu thử.
+Kết thúc cuốn sách mẫu.{2}
+
+Chú thích:
+{1} Chú thích mẫu ở cuối trang 2.
+{2} Chú thích mẫu ở trang 5.

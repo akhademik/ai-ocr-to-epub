@@ -3,7 +3,7 @@ __pycache__/
 *$py.class
 *.bak
 .DS_Store
-output/
-input/
+/output/
+/input/
 /*.txt
 !requirements.txt

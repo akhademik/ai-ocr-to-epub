@@ -1,0 +1,8 @@
+@@ *TẬP 1*
+Nội dung tập một có chú thích{1} và câu kéo dài.
+@@ *TẬP 2*
+Nội dung tập hai có chú thích{2} kết thúc bộ sách.
+
+Chú thích:
+{1} Chú thích của tập 1.
+{2} Chú thích của tập 2.

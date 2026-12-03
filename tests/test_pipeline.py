@@ -323,6 +323,44 @@ class TestEndToEndPipeline(unittest.TestCase):
             self.assertIn("Đây là câu đầu{1} chưa xong.", out_txt)
             self.assertIn("Chú thích:\n{1} Giải thích một.", out_txt)
 
+    def test_sample_book_fixture_pipeline(self):
+        fixture = ROOT / "tests" / "fixtures" / "sample_book"
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            shutil.copytree(fixture / "input", work / "input")
+            shutil.copytree(fixture / "output", work / "output")
+
+            self.assertEqual(run_script("helper/check_phase1.py", cwd=work).returncode, 0)
+            self.assertEqual(run_script("helper/scan_pages.py", cwd=work).returncode, 0)
+            self.assertEqual(run_script("helper/make_filename.py", ["Cuốn Sách Mẫu"], cwd=work).returncode, 0)
+            self.assertEqual(run_script("helper/renumber_footnotes.py", cwd=work).returncode, 0)
+            self.assertEqual(run_script("helper/find_header_footer.py", cwd=work).returncode, 0)
+            shutil.copy(
+                fixture / "header_footer_confirmed.txt",
+                work / "output" / "work" / "header_footer_confirmed.txt",
+            )
+            self.assertEqual(run_script("helper/strip_header_footer.py", cwd=work).returncode, 0)
+            self.assertEqual(run_script("helper/join_lines.py", cwd=work).returncode, 0)
+            self.assertEqual(run_script("helper/build_final.py", cwd=work).returncode, 0)
+
+            actual = (work / "Cuốn Sách Mẫu.txt").read_text(encoding="utf-8")
+            expected = (fixture / "expected_final.txt").read_text(encoding="utf-8")
+            self.assertEqual(actual, expected)
+
+    def test_volumes_fixture_merge(self):
+        fixture = ROOT / "tests" / "fixtures" / "volumes"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "merged.txt"
+            r = run_script(
+                "helper/merge_volumes.py",
+                ["--volumes", str(fixture / "tap1.txt"), str(fixture / "tap2.txt"), "--output", str(out)],
+            )
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(
+                out.read_text(encoding="utf-8"),
+                (fixture / "expected_merged.txt").read_text(encoding="utf-8"),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

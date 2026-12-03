@@ -106,7 +106,7 @@ Quy trình chia làm **2 phase tách biệt**. Thực hiện đúng tuần tự,
 | 2.1 | — | `python helper/renumber_footnotes.py` | Mã thoát 0 (nếu 1: báo người dùng các ID thiếu/lệch) |
 | 2.2 | — | `python helper/find_header_footer.py` | Có file ứng viên |
 | 2.2 (tiếp) | Duyệt ứng viên, ghi các mẫu **chắc chắn** vào `output/work/header_footer_confirmed.txt` | `python helper/strip_header_footer.py` | Có `output/work/pages_clean/` |
-| 2.2b | Đọc `output/work/breaks_report.txt`, nêu trong báo cáo cuối số chỗ đã chèn và các trang cần soát tay | `python helper/detect_breaks.py` | Mã thoát 0 |
+| 2.2b | Đọc dòng `Nguong:` và đối chiếu vài trang trong `output/work/breaks_report.txt` với ảnh; đúng thì chạy lại không `--dry-run`, sai thì thử `--min-ratio <số>` hoặc bỏ qua; nêu kết quả trong báo cáo cuối | `python helper/detect_breaks.py --dry-run` (rồi `python helper/detect_breaks.py` nếu đạt) | Mã thoát 0 |
 | 2.3 + 2.4 | Đọc `output/work/join_anomalies.txt`; nếu `CAN SOAT` thì ghi nhớ để báo cáo theo mục "BÁO CÁO BẤT THƯỜNG" | `python helper/join_lines.py --selftest` rồi `python helper/join_lines.py` | Selftest đạt, mã thoát 0 (kết luận `CAN SOAT` → **dừng trước `build_final.py`** và báo cáo, xem mục BÁO CÁO BẤT THƯỜNG; kết luận `BINH THUONG` → đi tiếp, tự đóng file) |
 | 2.5 | Báo cáo cuối cho người dùng | `python helper/build_final.py` | Mã thoát 0 |
 
@@ -337,7 +337,7 @@ Chú thích:
 
 ### 2.2b. Chèn ngắt cảnh do khoảng trắng
 
-> ▶ Chạy `python helper/detect_breaks.py` (CODE, xem đặc tả 5b). Chỉ tính chỗ ngắt ở giữa trang. AI không tự chèn thêm `###`.
+> ▶ Chạy `python helper/detect_breaks.py --dry-run`, đọc dòng `Nguong:` và mở vài trang trong `output/work/breaks_report.txt` để đối chiếu ảnh. Đúng thì chạy lại không có `--dry-run`; sai thì thêm `--min-ratio <số>` và chạy thử lại. Không chắc thì bỏ qua bước này và báo người dùng. Chỉ tính chỗ ngắt ở giữa trang; AI không tự chèn thêm `###`.
 
 ### 2.3. Nối các dòng bị ngắt "cứng" theo dòng ảnh gốc (trong cùng 1 trang)
 

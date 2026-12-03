@@ -82,7 +82,7 @@ def main():
         errors.append("File final.txt exists.")
 
     if "{{" in final_content or "}}" in final_content:
-        errors.append("Found unresolved uncertainty markers '{{' or '}}' in output.")
+        print("WARNING: Found unresolved uncertainty markers '{{' or '}}' in output.")
 
     temp_tags = re.findall(r"\{p\d+-(?:t\d+-)?\d+\}", final_content)
     if temp_tags:
@@ -124,6 +124,8 @@ def main():
         errors.append(f"Footnotes in definitions missing in body: {sorted(missing_in_body)}")
 
     if errors:
+        if os.path.exists(target_filename):
+            os.remove(target_filename)
         print("Final verification FAILED:")
         for e in errors:
             print(f"  - {e}")

@@ -131,14 +131,14 @@ def ocr_page(
             )
             if res.returncode == 0 and os.path.exists(out_path):
                 return page_num, True, "Success"
+            if os.path.exists(out_path):
+                os.remove(out_path)
             if attempt == max_retries:
-                if prev_content is not None and not os.path.exists(out_path):
+                if prev_content is not None:
                     with open(out_path, "wb") as f:
                         f.write(prev_content)
                 err_detail = res.stderr.strip()[:200] or f"returncode={res.returncode}"
                 return page_num, False, f"Output file not created ({err_detail})"
-            if os.path.exists(out_path):
-                os.remove(out_path)
             time.sleep(2)
         except subprocess.TimeoutExpired:
             if os.path.exists(out_path):

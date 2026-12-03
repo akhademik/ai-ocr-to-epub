@@ -1,0 +1,1 @@
+- Make sure remove any old book, old database, old scratch or brain that related to previous book, and DO NOT USE ANY LOCAL OCR LIKE TESSERACT ETC

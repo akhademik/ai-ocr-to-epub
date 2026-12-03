@@ -1,0 +1,394 @@
+# Cac ca kiem thu cho join_lines.py. THEM CA MOI O DAY, KHONG SUA CODE.
+# Dinh dang: xem phan dau join_lines.py. Dong bat dau bang '# ' ngoai khoi la ghi chu.
+
+@@ Mongo
+[input]
+Phía dưới dòng tôi viết, cô Rain viết lại những gì tôi
+nói bằng bút chì.
+
+/li Mg o mi m/
+(/Little Mongo in my mind/ - Em đang nghĩ về bé
+Mongo)
+
+Rồi cô ấy viết tiếp:
+
+/Bé Mongo là ai?/
+[expect]
+Phía dưới dòng tôi viết, cô Rain viết lại những gì tôi nói bằng bút chì.
+/li Mg o mi m/
+(/Little Mongo in my mind/ - Em đang nghĩ về bé Mongo)
+Rồi cô ấy viết tiếp:
+/Bé Mongo là ai?/
+
+@@ giu nguyen ... giua dong
+[input]
+hôm nay tôi đi ... chơi
+[expect]
+hôm nay tôi đi ... chơi
+
+@@ giu nguyen - giua dong
+[input]
+anh nói - cho chú nghe
+[expect]
+anh nói - cho chú nghe
+
+@@ giu nguyen : giua dong
+[input]
+tôi đi ăn: cơm
+[expect]
+tôi đi ăn: cơm
+
+@@ ... + chu thuong
+[input]
+hôm nay tôi đi ...
+chơi
+[expect]
+hôm nay tôi đi ... chơi
+
+@@ : + chu thuong
+[input]
+tôi đi ăn:
+cơm
+[expect]
+tôi đi ăn: cơm
+
+@@ gach cuoi dong co cach
+[input]
+anh nói -
+cho chú nghe
+[expect]
+anh nói - cho chú nghe
+
+@@ gach dau dong L2
+[input]
+anh nói
+- cho chú nghe
+[expect]
+anh nói - cho chú nghe
+
+@@ gach noi dinh chu
+[input]
+cổ-kim, Đông-
+Tây về tận nhà
+[expect]
+cổ-kim, Đông-Tây về tận nhà
+
+@@ hoi thoai
+[input]
+"Ở đó họ sẽ không biết lai lịch của ông," anh ta nói, "và ông có thể tìm việc làm dễ hơn nhiều."
+"Tôi thì muốn đi," tôi nói, "nhưng mà không có đủ tiền mua vé ông ạ."
+"Ông muốn đi đâu?" anh ta hỏi.
+[expect]
+"Ở đó họ sẽ không biết lai lịch của ông," anh ta nói, "và ông có thể tìm việc làm dễ hơn nhiều."
+"Tôi thì muốn đi," tôi nói, "nhưng mà không có đủ tiền mua vé ông ạ."
+"Ông muốn đi đâu?" anh ta hỏi.
+
+@@ nghieng tung dong
+[input]
+/Sandro? Bọn mình đang mơ à?/
+/Tớ không mơ bằng ngôn ngữ loài người./
+/Cậu có hỏi đâu mà nói./
+[expect]
+/Sandro? Bọn mình đang mơ à?/
+/Tớ không mơ bằng ngôn ngữ loài người./
+/Cậu có hỏi đâu mà nói./
+
+@@ nghieng bi bam dong
+[input]
+/Tớ không mơ bằng ngôn ngữ loài người, trong giấc mơ của tớ thì cậu/
+/sủa cơ./
+[expect]
+/Tớ không mơ bằng ngôn ngữ loài người, trong giấc mơ của tớ thì cậu sủa cơ./
+
+@@ dang ket tien
+[input]
+đang kẹt tiền;
+
+nơi đây xa quê
+[expect]
+đang kẹt tiền; nơi đây xa quê
+
+@@ troi dep
+[input]
+hôm nay trời thật
+là đẹp quá đi
+[expect]
+hôm nay trời thật là đẹp quá đi
+
+@@ luat G - cham + chu HOA
+[input]
+Chúng tạo thành một cuộc song đấu kéo dài hơn một thế kỷ.
+Tên gọi của chúng bắt nguồn từ cách dân Rome gọi dân Phoenicia
+[expect]
+Chúng tạo thành một cuộc song đấu kéo dài hơn một thế kỷ. Tên gọi của chúng bắt nguồn từ cách dân Rome gọi dân Phoenicia
+
+@@ luat G - cham + chu HOA 2
+[input]
+Đế quốc được nước cộng hòa này tạo ra theo cách như thế.
+Giống như mọi đế quốc, nhưng có lẽ rõ ràng hơn bất kỳ đế quốc nào
+[expect]
+Đế quốc được nước cộng hòa này tạo ra theo cách như thế. Giống như mọi đế quốc, nhưng có lẽ rõ ràng hơn bất kỳ đế quốc nào
+
+@@ nghieng cuoi dong
+[input]
+Nhiều câu sau dấu chấm. /Tự xuống dòng/
+[expect]
+Nhiều câu sau dấu chấm. /Tự xuống dòng/
+
+@@ nghieng cuoi dong .
+[input]
+Nhiều câu sau dấu chấm. /Tự xuống dòng./
+[expect]
+Nhiều câu sau dấu chấm. /Tự xuống dòng./
+
+@@ nghieng dau dong
+[input]
+/hôm qua/ Tôi
+[expect]
+/hôm qua/ Tôi
+
+@@ nghieng giua dong
+[input]
+hôm qua /Tôi/
+[expect]
+hôm qua /Tôi/
+
+@@ nghieng + chu thuong lien ke
+[input]
+hôm qua /Tôi/
+đi chơi
+[expect]
+hôm qua /Tôi/ đi chơi
+
+@@ ngat canh ###
+[input]
+đây là câu 1
+
+###
+
+đây là câu 2
+[expect]
+đây là câu 1
+###
+đây là câu 2
+
+@@ ngat canh ### lien ke
+[input]
+đây là câu 1
+###
+đây là câu 2
+[expect]
+đây là câu 1
+###
+đây là câu 2
+
+@@ ngat canh ### lien ke, dong tren khong dau cau
+[input]
+đây là câu 1
+###
+đây là câu 2
+[expect]
+đây là câu 1
+###
+đây là câu 2
+
+@@ Luat G: dong day + chu HOA -> noi
+[input]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên.
+Nhưng hôm qua
+[expect]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên. Nhưng hôm qua
+
+@@ Luat G: dong ngan + chu HOA -> van noi
+[input]
+Con đi học.
+Nhưng hôm qua
+[expect]
+Con đi học. Nhưng hôm qua
+
+@@ Luat G: chu HOA nhung la thoai gach dau dong -> khong noi
+[input]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên.
+— Nhưng hôm qua
+[expect]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên.
+— Nhưng hôm qua
+
+@@ Luat G: co dong trong -> khong noi
+[input]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên.
+
+Nhưng hôm qua
+[expect]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên.
+Nhưng hôm qua
+
+@@ Luat G: khong can full width estimate
+[input]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên.
+Nhưng hôm qua
+[expect]
+Hôm nay trời đẹp lắm nên tôi quyết định rủ bạn đi chơi ở ngoài công viên. Nhưng hôm qua
+
+@@ qua trang - khong dau ket y + chu HOA
+[input]
+Nhưng Parthia cũng bị chia rẽ nội bộ, và vào năm 20 trước CN, Augustus đã có thể nhận lại các trụ hiệu kỳ La Mã mà
+[page]
+Crassus bị mất và hoan hỉ gạt bỏ mọi nhu cầu tấn công Parthia vì lý do danh dự. Tuy nhiên, khả năng xung đột vẫn tiếp diễn,
+[expect]
+Nhưng Parthia cũng bị chia rẽ nội bộ, và vào năm 20 trước CN, Augustus đã có thể nhận lại các trụ hiệu kỳ La Mã mà Crassus bị mất và hoan hỉ gạt bỏ mọi nhu cầu tấn công Parthia vì lý do danh dự. Tuy nhiên, khả năng xung đột vẫn tiếp diễn,
+
+@@ qua trang - dau cham khong noi
+[input]
+kết thúc.
+[page]
+Nhưng hôm qua
+[expect]
+kết thúc.
+Nhưng hôm qua
+
+@@ qua trang - dau cham ba cham khong noi
+[input]
+kết thúc...
+[page]
+Nhưng hôm qua
+[expect]
+kết thúc...
+Nhưng hôm qua
+
+@@ [moi] footnote {3} sau dau cham, qua trang -> KHONG noi
+[input]
+Cuộc chiến đã kết thúc.{3}
+[page]
+Nhưng hôm qua
+[expect]
+Cuộc chiến đã kết thúc.{3}
+Nhưng hôm qua
+
+@@ [moi] footnote {p12-1} sau dau cham, xuong dong don + thoai gach -> KHONG noi
+[input]
+Xong rồi.{3}
+— cho chú nghe
+[expect]
+Xong rồi.{3}
+— cho chú nghe
+
+@@ [moi] footnote cuoi dong, L2 chu thuong -> noi
+[input]
+gọi dân Phoenicia {p12-1}
+và, thật không may
+[expect]
+gọi dân Phoenicia {p12-1} và, thật không may
+
+@@ [moi] dong trong luon la ranh gioi doan
+[input]
+Hôm nay tôi đi học.
+
+Nhưng hôm qua
+[expect]
+Hôm nay tôi đi học.
+Nhưng hôm qua
+
+@@ [moi] Luat G: L2 la dong khep kin dung rieng -> khong noi
+[input]
+Cô ấy viết tiếp.
+/Bé Mongo là ai?/
+[expect]
+Cô ấy viết tiếp.
+/Bé Mongo là ai?/
+
+@@ [moi] heading khong bi noi
+[input]
+@@ Chương 1
+Hôm nay trời đẹp
+[expect]
+@@ Chương 1
+Hôm nay trời đẹp
+
+@@ [moi] marker hinh khong bi noi
+[input]
+Đây là hình
+[hinh-1-p5]
+và chú thích
+[expect]
+Đây là hình
+[hinh-1-p5]
+và chú thích
+
+@@ [moi] trang 31+32 that (cau do qua trang, chu HOA ten rieng)
+[input]
+Nhưng Parthia cũng bị chia rẽ nội bộ, và vào năm 20
+trước CN, Augustus đã có thể nhận lại các trụ hiệu kỳ La Mã mà
+[page]
+Crassus bị mất và hoan hỉ gạt bỏ mọi nhu cầu tấn công Parthia vì
+lý do danh dự. 
+
+Người La Mã tự hào rằng
+[expect]
+Nhưng Parthia cũng bị chia rẽ nội bộ, và vào năm 20 trước CN, Augustus đã có thể nhận lại các trụ hiệu kỳ La Mã mà Crassus bị mất và hoan hỉ gạt bỏ mọi nhu cầu tấn công Parthia vì lý do danh dự.
+Người La Mã tự hào rằng
+
+@@ [nghieng] khong dau cau + /thuong/ -> noi
+[input]
+tôi ăn cơm
+/ngon/
+[expect]
+tôi ăn cơm /ngon/
+
+@@ [nghieng] dau phay + /thuong/ -> noi
+[input]
+tôi ăn cơm,
+/ngon/
+[expect]
+tôi ăn cơm, /ngon/
+
+@@ [nghieng] dau cham + /thuong/ -> khong noi
+[input]
+tôi ăn cơm.
+/ngon/
+[expect]
+tôi ăn cơm.
+/ngon/
+
+@@ [nghieng] dau hai cham + /thuong/ -> khong noi
+[input]
+tôi ăn cơm:
+/ngon/
+[expect]
+tôi ăn cơm:
+/ngon/
+
+@@ [nghieng] khong dau cau + /Hoa/ -> noi
+[input]
+tôi ăn cơm
+/Ngon/
+[expect]
+tôi ăn cơm /Ngon/
+
+@@ [nghieng] ca nguoi dung bao: thieu dau cau + /hut co./ -> noi
+[input]
+- Mẹ kiếp, anh cũng quá trẻ không được uống và
+/hút cỏ./
+
+- Tôi không hút.
+[expect]
+- Mẹ kiếp, anh cũng quá trẻ không được uống và /hút cỏ./
+- Tôi không hút.
+
+@@ [moi] footnote trong ngoac kep sau dau cham, qua trang -> KHONG noi
+[input]
+"Cuộc chiến đã kết thúc.{3}"
+[page]
+Nhưng hôm qua
+[expect]
+"Cuộc chiến đã kết thúc.{3}"
+Nhưng hôm qua
+
+@@ [moi] nhay don cuoi cau sau dau cham, qua trang -> KHONG noi
+[input]
+'Cuộc chiến đã kết thúc.'
+[page]
+Nhưng hôm qua
+[expect]
+'Cuộc chiến đã kết thúc.'
+Nhưng hôm qua

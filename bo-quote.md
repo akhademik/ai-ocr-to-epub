@@ -1,0 +1,1 @@
+- cuốn sách này khi bóc tách để OCR ko cần sử dụng thẻ > và ~ chỉ cần ocr ra như text bình thường là được

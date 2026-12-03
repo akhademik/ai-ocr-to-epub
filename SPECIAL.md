@@ -1,0 +1,2 @@
+Tôi đã ocr xong, đã ghép file xong nhưng phát hiện bị thiếu ghi chú cuối trang, có thể trong quá trình ocr đã bị xóa đi mất.
+Tôi bỏ toàn bộ file md đã được ocr trong output, tôi cung cấp lại file gốc .pdf của cuốn sách đó. Hãy quét lại toàn bộ sách và bổ sung chú thích, sau đó đóng lại file thành phẩm với đầy đủ chú thích cho tôi

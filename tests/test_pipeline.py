@@ -1,6 +1,7 @@
 """Automated regression test suite for ai-ocr-to-epub scripts."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -40,7 +41,7 @@ class TestJoinLines(unittest.TestCase):
     def test_selftest_all_pass(self):
         r = run_script("helper/join_lines.py", ["--selftest"])
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("50/50 dat", r.stdout)
+        self.assertRegex(r.stdout, r"TONG: (\d+)/\1 dat")
 
     def test_unclosed_quote_does_not_join_across_page_after_period(self):
         sys.path.insert(0, str(ROOT / "helper"))
@@ -107,6 +108,38 @@ class TestDetectBreaks(unittest.TestCase):
 
             p5 = (work / "output" / "work" / "pages_clean" / "page0005.md").read_text(encoding="utf-8")
             self.assertEqual(p5.count("###"), 1)
+
+    def test_min_ratio_flag_overrides_auto_threshold(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            (work / "input").mkdir()
+            (work / "output" / "work" / "pages_clean").mkdir(parents=True)
+
+            # 10 pages each having two 1.8x breaks (treated as para spacing unless --min-ratio 1.7 is forced)
+            for p in range(1, 11):
+                ys, widths, md_lines = [], [], []
+                y = 100
+                for para in range(3):
+                    for ln in range(5):
+                        ys.append(y)
+                        w = 720 if ln < 4 else 400
+                        widths.append(w)
+                        md_lines.append(f"Trang {p} doan {para} dong {ln} " + ("x" * (w // 12)))
+                        y += 25
+                    y += 20  # 45px = 1.8x
+                    md_lines.append("")
+                draw_text_page(work / "input" / f"page{p:04d}.jpg", ys, widths)
+                content = "\n".join(md_lines).strip() + "\n"
+                (work / "output" / f"page{p:04d}.md").write_text(content, encoding="utf-8")
+                (work / "output" / "work" / "pages_clean" / f"page{p:04d}.md").write_text(content, encoding="utf-8")
+
+            r_auto = run_script("helper/detect_breaks.py", ["--dry-run"], cwd=work)
+            self.assertEqual(r_auto.returncode, 0, r_auto.stdout + r_auto.stderr)
+            self.assertIn("Se chen: 0", r_auto.stdout)
+
+            r_forced = run_script("helper/detect_breaks.py", ["--min-ratio", "1.7", "--dry-run"], cwd=work)
+            self.assertEqual(r_forced.returncode, 0, r_forced.stdout + r_forced.stderr)
+            self.assertIn("Se chen: 20", r_forced.stdout)
 
     def test_page_with_asterisk_separator_is_not_skipped(self):
         with tempfile.TemporaryDirectory() as tmp:

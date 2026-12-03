@@ -127,6 +127,7 @@ def ocr_page(
         try:
             res = subprocess.run(
                 cmd,
+                cwd=ROOT_DIR,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,

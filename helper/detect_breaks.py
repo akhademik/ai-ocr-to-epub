@@ -192,8 +192,8 @@ def find_page_files(folder, pattern, unpadded_fmt):
 # ---------------------------------------------------------------- chinh
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--min-ratio", type=float, default=1.7,
-                    help="khoang cach >= bao nhieu lan dong thuong thi la ngat")
+    ap.add_argument("--min-ratio", type=float, default=None,
+                    help="ep nguong cu the (mac dinh: tu tinh theo sach, toi thieu 1.7)")
     ap.add_argument("--dry-run", action="store_true", help="chi bao cao")
     args = ap.parse_args()
 
@@ -233,7 +233,10 @@ def main():
         if 1.2 <= g / book_pitch <= 2.3
     ]
     para_ratio = median(mid_ratios) if len(mid_ratios) >= max(5, int(len(sample) * 1.5)) else None
-    eff_ratio = max(args.min_ratio, para_ratio * 1.35) if para_ratio else args.min_ratio
+    if args.min_ratio is not None:
+        eff_ratio = args.min_ratio
+    else:
+        eff_ratio = max(1.7, para_ratio * 1.35) if para_ratio else 1.7
 
     found, review, skipped = [], [], []
     for n, (path, lines, texts) in data.items():

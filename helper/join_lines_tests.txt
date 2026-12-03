@@ -415,3 +415,10 @@ Anh ấy gật đầu
 [expect]
 Anh ấy gật đầu
 - Ừ, đi thôi.
+
+@@ [moi] ngoac kep mo giua cau + chu trong ngoac kep o dau dong sau -> noi
+[input]
+Ông bảo “đó là thứ người ta gọi là
+“tự do” đấy.”
+[expect]
+Ông bảo “đó là thứ người ta gọi là “tự do” đấy.”

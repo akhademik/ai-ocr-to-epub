@@ -224,7 +224,7 @@ def decide(l1, l2, kind, allow_g=True):
         open_keys = {k for k, v in depth_map(a).items() if v > 0}
         only_quotes = open_keys <= {'"', "“"}
         if only_quotes:
-            if b.startswith(('"', "“")):
+            if b.startswith(('"', "“")) and c.endswith((".", "!", "?", "…", ":")):
                 return None
             if c.endswith((".", "!", "?", "…", "...")) and (
                 kind == "page"

@@ -76,16 +76,13 @@ def main():
             os.remove(dummy_path)
             print(f"Removed forbidden file: {dummy_path}")
 
-    with open(target_filename, "w", encoding="utf-8") as f:
-        f.write(final_content)
-
     errors = []
-
-    if not os.path.exists(target_filename):
-        errors.append(f"File {target_filename} does not exist at root.")
 
     if os.path.exists("final.txt") or os.path.exists("output/final.txt"):
         errors.append("File final.txt exists.")
+
+    if "{{" in final_content or "}}" in final_content:
+        errors.append("Found unresolved uncertainty markers '{{' or '}}' in output.")
 
     temp_tags = re.findall(r"\{p\d+-(?:t\d+-)?\d+\}", final_content)
     if temp_tags:
@@ -131,6 +128,9 @@ def main():
         for e in errors:
             print(f"  - {e}")
         sys.exit(1)
+
+    with open(target_filename, "w", encoding="utf-8") as f:
+        f.write(final_content)
 
     print(f"Build final PASSED: '{target_filename}' successfully created at root.")
     sys.exit(0)

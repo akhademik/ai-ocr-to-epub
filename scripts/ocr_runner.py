@@ -141,15 +141,19 @@ def ocr_page(
                 os.remove(out_path)
             time.sleep(2)
         except subprocess.TimeoutExpired:
+            if os.path.exists(out_path):
+                os.remove(out_path)
             if attempt == max_retries:
-                if prev_content is not None and not os.path.exists(out_path):
+                if prev_content is not None:
                     with open(out_path, "wb") as f:
                         f.write(prev_content)
                 return page_num, False, "Timeout"
             time.sleep(2)
         except Exception as e:
+            if os.path.exists(out_path):
+                os.remove(out_path)
             if attempt == max_retries:
-                if prev_content is not None and not os.path.exists(out_path):
+                if prev_content is not None:
                     with open(out_path, "wb") as f:
                         f.write(prev_content)
                 return page_num, False, str(e)

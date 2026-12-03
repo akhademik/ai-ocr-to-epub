@@ -53,6 +53,11 @@ Quy trình chia làm **2 phase tách biệt**. Thực hiện đúng tuần tự,
 - Việc cần kiểm tra: mỗi ảnh có đúng một file `.md` cùng số trang (không thiếu, không thừa); ID `{pN-k}` trong nội dung chính có `N` đúng bằng số trang của file và `k` chạy liên tục từ 1; marker hình đúng dạng `[hinh-k-pN]` với `N` đúng số trang và `k` liên tục từ 1; không còn `[có hình]`; `[poem]` và `[/poem]` cân bằng; dòng `>` chỉ đứng ngay sau dòng `~`/`~t`/`~p`, không có `>t`/`>p`; `{{` và `}}` cân bằng; mỗi dòng trong khối `===CHÚ-THÍCH-TRANG===` bắt đầu bằng một ID `{pX-k}`; trang trắng thì file phải rỗng hoàn toàn; **dòng ngắt cảnh `###`** (dòng chỉ gồm `#` là lỗi): phải đứng riêng một dòng, phía trên và phía dưới (bỏ qua dòng trống) đều có dòng văn xuôi trong cùng file, không phải dòng đầu tiên hoặc dòng cuối cùng có chữ của file, không đứng cạnh heading/`~`/`>`/`[poem]`/`[hinh-`/khối `===CHÚ-THÍCH-TRANG===`, không có hai marker liền nhau, và không có file nào chỉ gồm marker.
 - Đầu ra: `output/work/phase1_report.txt` (liệt kê lỗi theo từng trang). Mã thoát 1 nếu có lỗi.
 
+**1c. `helper/check_ocr.py`** — đối chiếu số dòng & độ dài dòng giữa ảnh và `.md` (chạy sau `check_phase1.py`)
+- Đầu vào: `input/page*.jpg`, `output/page*.md`. Cờ tuỳ chọn: `--workers <số>`, `--strict` (trả về mã thoát 1 nếu có trang lệch).
+- Việc làm: dùng hàm đo dòng của `detect_breaks.py` để đếm dòng chữ trên ảnh và so sánh số dòng + tương quan độ dài dòng với `output/page*.md`, phát hiện trang bị OCR sót đoạn, lặp dòng, hoặc file `.md` rỗng dù ảnh có chữ.
+- Đầu ra: `output/work/ocr_check_report.txt` (tổng hợp và danh sách các trang nghi lệch).
+
 **2. `helper/make_filename.py "<tên sách>"`** — làm sạch tên file
 - Đầu vào: tên sách do AI chọn ở 2.0 (tham số dòng lệnh).
 - Việc làm: bỏ ký hiệu định dạng (`@@`, `@`, `*`, `/`, `_`, `{{`, `}}`); nối các dòng thành 1 dòng bằng khoảng trắng; nếu toàn bộ viết HOA thì đổi thành viết hoa chữ cái đầu mỗi từ; bỏ ký tự cấm `\ / : * ? " < > |`; gộp khoảng trắng thừa; bỏ dấu chấm cuối; cắt tối đa 100 ký tự; thêm đuôi `.txt`.
@@ -101,6 +106,7 @@ Quy trình chia làm **2 phase tách biệt**. Thực hiện đúng tuần tự,
 | Khi tới bước | Việc của AI | Chạy script | Điều kiện đi tiếp |
 |---|---|---|---|
 | Hết Phase 1 (đã có đủ `pageN.md`) | — | `python helper/check_phase1.py` | Mã thoát 0. Nếu lỗi: AI mở lại **đúng các ảnh được báo lỗi**, sửa `pageN.md` tương ứng, chạy lại |
+| Sau `check_phase1.py` đạt | Đọc `output/work/ocr_check_report.txt`; nếu có trang lệch rõ ràng (sót đoạn/file rỗng dù ảnh có chữ) thì mở lại ảnh đó để OCR bổ sung | `python helper/check_ocr.py` | Mã thoát 0 |
 | Sau `check_phase1.py` đạt (**CỔNG XÁC NHẬN, xem mục dưới**) | Đọc `output/work/suspicious_pages.txt`. **Có trang mức CAO** → báo cáo người dùng rồi **DỪNG, chờ người dùng sửa `pageN.md` và xác nhận**. **Không có trang CAO** → không dừng, chạy luôn Phase 2 | `python helper/scan_pages.py` | Có trang CAO: không chạy script Phase 2 nào cho tới khi người dùng xác nhận. Không có: đi tiếp |
 | 2.0 | Chọn tên sách từ `page1–3.md` | `python helper/make_filename.py "<tên sách>"` | Có `output/work/filename.txt` |
 | 2.1 | — | `python helper/renumber_footnotes.py` | Mã thoát 0 (nếu 1: báo người dùng các ID thiếu/lệch) |

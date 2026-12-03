@@ -143,7 +143,7 @@ def ocr_page(
                         f.write(prev_content)
                 err_detail = res.stderr.strip()[:200] or f"returncode={res.returncode}"
                 return page_num, False, f"Output file not created ({err_detail})"
-            time.sleep(2)
+            time.sleep(2 * (2 ** attempt))
         except subprocess.TimeoutExpired:
             if os.path.exists(out_path):
                 os.remove(out_path)
@@ -152,7 +152,7 @@ def ocr_page(
                     with open(out_path, "wb") as f:
                         f.write(prev_content)
                 return page_num, False, "Timeout"
-            time.sleep(2)
+            time.sleep(2 * (2 ** attempt))
         except Exception as e:
             if os.path.exists(out_path):
                 os.remove(out_path)
@@ -161,7 +161,7 @@ def ocr_page(
                     with open(out_path, "wb") as f:
                         f.write(prev_content)
                 return page_num, False, str(e)
-            time.sleep(2)
+            time.sleep(2 * (2 ** attempt))
     return page_num, False, "Unknown error"
 
 

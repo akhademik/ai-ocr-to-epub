@@ -395,5 +395,62 @@ class TestEndToEndPipeline(unittest.TestCase):
             )
 
 
+class TestCheckOcr(unittest.TestCase):
+    def test_detects_missing_lines_and_empty_md(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            (work / "input").mkdir()
+            (work / "output").mkdir()
+
+            # Page 1: matching 8 lines
+            ys = [100 + i * 25 for i in range(8)]
+            widths = [700] * 8
+            draw_text_page(work / "input" / "page0001.jpg", ys, widths)
+            (work / "output" / "page0001.md").write_text(
+                "\n".join(f"Dong {i} " + ("a" * 50) for i in range(8)) + "\n",
+                encoding="utf-8",
+            )
+
+            # Page 2: image has 8 lines, OCR dropped 3 lines (5 lines in md)
+            draw_text_page(work / "input" / "page0002.jpg", ys, widths)
+            (work / "output" / "page0002.md").write_text(
+                "\n".join(f"Dong {i} " + ("a" * 50) for i in range(5)) + "\n",
+                encoding="utf-8",
+            )
+
+            # Page 3: image has 8 lines, OCR returned empty file
+            draw_text_page(work / "input" / "page0003.jpg", ys, widths)
+            (work / "output" / "page0003.md").write_text("", encoding="utf-8")
+
+            r = run_script("helper/check_ocr.py", ["--workers", "1"], cwd=work)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("nghi lech 2 trang", r.stdout)
+
+            rep = (work / "output" / "work" / "ocr_check_report.txt").read_text(encoding="utf-8")
+            self.assertIn("trang 2: anh 8 dong, md 5 dong", rep)
+            self.assertIn("trang 3: file md rong nhung anh co 8 dong chu", rep)
+
+            r_strict = run_script("helper/check_ocr.py", ["--workers", "1", "--strict"], cwd=work)
+            self.assertEqual(r_strict.returncode, 1)
+
+    def test_all_matching_pages_strict_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            (work / "input").mkdir()
+            (work / "output").mkdir()
+            for p in range(1, 5):
+                ys = [100 + i * 25 for i in range(6)]
+                widths = [650, 700, 680, 620, 710, 400]
+                draw_text_page(work / "input" / f"page{p:04d}.jpg", ys, widths)
+                (work / "output" / f"page{p:04d}.md").write_text(
+                    "\n".join(f"Dong {i} " + ("a" * (w // 12)) for i, w in enumerate(widths)) + "\n",
+                    encoding="utf-8",
+                )
+
+            r = run_script("helper/check_ocr.py", ["--workers", "2", "--strict"], cwd=work)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("nghi lech 0 trang", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

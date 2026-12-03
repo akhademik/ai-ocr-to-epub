@@ -221,7 +221,22 @@ def decide(l1, l2, kind, allow_g=True):
     # Rule 2 - L1 la dong mo
     # ------------------------------------------------------------
     if is_open(a):
-        return a + " " + b
+        open_keys = {k for k, v in depth_map(a).items() if v > 0}
+        only_quotes = open_keys <= {'"', "“"}
+        if only_quotes:
+            if b.startswith(('"', "“")):
+                return None
+            if c.endswith((".", "!", "?", "…", "...")) and (
+                kind == "page"
+                or not allow_g
+                or not JOIN_AFTER_TERMINAL
+                or b.startswith(("—", "–", "- "))
+            ):
+                pass  # Roi xuong Rule 4 / Rule G de quyet dinh
+            else:
+                return a + " " + b
+        else:
+            return a + " " + b
 
     # ------------------------------------------------------------
     # Rule 3 - L1 la dong khep kin
@@ -310,6 +325,11 @@ def decide(l1, l2, kind, allow_g=True):
     # ------------------------------------------------------------
     # Rule 6 - , ; - – — hoac khong co dau cau
     # ------------------------------------------------------------
+    # Qua trang: dong duoi la luot thoai moi (- / — / – + chu hoa) thi khong noi
+    if kind == "page" and b.startswith(("- ", "—", "–")):
+        first_alpha = next((ch for ch in b if ch.isalpha()), "")
+        if first_alpha.isupper():
+            return None
     if c.endswith((",", ";")):
         return a + " " + b
 

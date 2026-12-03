@@ -82,7 +82,10 @@ def main():
         errors.append("File final.txt exists.")
 
     if "{{" in final_content or "}}" in final_content:
-        print("WARNING: Found unresolved uncertainty markers '{{' or '}}' in output.")
+        matches = [ln.strip() for ln in final_content.splitlines() if "{{" in ln or "}}" in ln]
+        print(f"WARNING: Found {len(matches)} line(s) with unresolved uncertainty markers '{{{{' or '}}}}':")
+        for sample in matches[:5]:
+            print(f"  - {sample[:120]}")
 
     temp_tags = re.findall(r"\{p\d+-(?:t\d+-)?\d+\}", final_content)
     if temp_tags:
@@ -125,7 +128,9 @@ def main():
 
     if errors:
         if os.path.exists(target_filename):
-            os.remove(target_filename)
+            bak_path = target_filename + ".bak"
+            os.replace(target_filename, bak_path)
+            print(f"Backed up previous file to '{bak_path}'.")
         print("Final verification FAILED:")
         for e in errors:
             print(f"  - {e}")

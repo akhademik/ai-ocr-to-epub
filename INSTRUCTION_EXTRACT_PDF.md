@@ -1,12 +1,12 @@
 # Hướng dẫn trích xuất PDF thành ảnh JPG vào thư mục `input/`
 
-Tài liệu này hướng dẫn cách sử dụng script [helper/extract_pdf_to_jpg.py](file:///home/hajtran/dev/ai-ocr-to-epub/helper/extract_pdf_to_jpg.py) trong trường hợp người dùng chỉ cung cấp file sách dạng `.pdf` mà chưa có các file ảnh trang riêng lẻ (`page1.jpg`, `page2.jpg`, ...) trong thư mục `input/`.
+Tài liệu này hướng dẫn cách sử dụng script [helper/extract_pdf_to_jpg.py](helper/extract_pdf_to_jpg.py) trong trường hợp người dùng chỉ cung cấp file sách dạng `.pdf` mà chưa có các file ảnh trang riêng lẻ (`page1.jpg`, `page2.jpg`, ...) trong thư mục `input/`.
 
 ---
 
 ## 1. Mục đích & Chuẩn đầu ra
 
-Quy trình OCR và biên tập sách (xem [instruction.md](file:///home/hajtran/dev/ai-ocr-to-epub/instruction.md)) yêu cầu đầu vào trong thư mục `input/` phải là các file ảnh trang được đánh số thứ tự liên tục:
+Quy trình OCR và biên tập sách (xem [instruction.md](instruction.md)) yêu cầu đầu vào trong thư mục `input/` phải là các file ảnh trang được đánh số thứ tự liên tục:
 ```text
 input/
   ├── page1.jpg
@@ -74,4 +74,4 @@ Sau khi các trang ảnh đã được lưu vào thư mục `input/`:
    ```bash
    ls input/ | wc -l
    ```
-2. Tiến hành thực hiện **Phase 1** theo hướng dẫn trong [instruction.md](file:///home/hajtran/dev/ai-ocr-to-epub/instruction.md) (đọc ảnh từ `input/` và tạo các file `output/page*.md`).
+2. Tiến hành thực hiện **Phase 1** theo hướng dẫn trong [instruction.md](instruction.md) (đọc ảnh từ `input/` và tạo các file `output/page*.md`).

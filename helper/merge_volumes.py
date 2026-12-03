@@ -49,19 +49,22 @@ def process_volume(file_path, tap_num, start_counter):
     mapping = {}
     counter = start_counter
     fn_list_renumbered = []
+    missing_defs = []
 
     for t in seen_tags:
         new_tag = f"{{{counter}}}"
         mapping[t] = new_tag
-        d_text = fn_defs.get(t, "")
-        fn_list_renumbered.append(f"{new_tag} {d_text}")
+        d_text = fn_defs.get(t, "").strip()
+        if not d_text:
+            missing_defs.append(f"{t} -> {new_tag}")
+        fn_list_renumbered.append(f"{new_tag} {d_text}" if d_text else new_tag)
         counter += 1
 
     for old_tag, new_tag in mapping.items():
         escaped_old = re.escape(old_tag)
         body_part = re.sub(rf"(?<!\{{){escaped_old}(?!\}})", new_tag, body_part)
 
-    return body_part, fn_list_renumbered, counter
+    return body_part, fn_list_renumbered, counter, missing_defs
 
 
 def main():
@@ -90,14 +93,16 @@ def main():
 
     all_bodies = []
     all_footnotes = []
+    all_missing_defs = []
     current_counter = 1
 
     for i, vf in enumerate(args.volumes, 1):
         print(f"Processing {vf} (Tap {i}, start footnote={current_counter})...")
-        body, fn_lines, next_counter = process_volume(vf, i, current_counter)
+        body, fn_lines, next_counter, missing_defs = process_volume(vf, i, current_counter)
         print(f"  -> Added {len(fn_lines)} footnotes (ending at {next_counter - 1})")
         all_bodies.append(body)
         all_footnotes.extend(fn_lines)
+        all_missing_defs.extend((vf, m) for m in missing_defs)
         current_counter = next_counter
 
     combined_body = "\n".join(all_bodies)
@@ -107,14 +112,10 @@ def main():
     else:
         final_text = combined_body + "\n"
 
-    with open(args.output, "w", encoding="utf-8") as f:
-        f.write(final_text)
-
-    print(f"\nCreated '{args.output}' successfully.")
     if all_footnotes:
-        print(f"Total footnotes: {len(all_footnotes)} ({all_footnotes[0].split()[0]} to {all_footnotes[-1].split()[0]})")
+        print(f"\nTotal footnotes: {len(all_footnotes)} ({all_footnotes[0].split()[0]} to {all_footnotes[-1].split()[0]})")
     else:
-        print("Total footnotes: 0")
+        print("\nTotal footnotes: 0")
 
     double_nl = re.findall(r"\n\n+", final_text)
     expected_gaps = 1 if all_footnotes else 0
@@ -122,11 +123,17 @@ def main():
         print(f"Error: Found {len(double_nl)} blank line gaps (expected {expected_gaps}).")
         sys.exit(1)
 
+    if all_missing_defs:
+        print("Error: Found footnote(s) with empty/missing definition:")
+        for vf, m in all_missing_defs[:10]:
+            print(f"  - {vf}: {m}")
+        sys.exit(1)
+
     if all_footnotes:
         body_part, fn_part = final_text.split("\n\n", 1)
         body_tags = set(map(int, re.findall(r"(?<!\{)\{(\d+)\}(?!\})", body_part)))
-        def_tags = set(map(int, re.findall(r"^\{(\d+)\}\s+", fn_part, re.MULTILINE)))
-        print(f"Verification: {len(body_tags)} distinct footnote tags found in body, {len(def_tags)} definitions in footer.")
+        def_tags = set(map(int, re.findall(r"^\{(\d+)\}\s+\S", fn_part, re.MULTILINE)))
+        print(f"Verification: {len(body_tags)} distinct footnote tags found in body, {len(def_tags)} non-empty definitions in footer.")
         if body_tags != def_tags:
             print(f"Error: Mismatch in tags! Diff: {body_tags ^ def_tags}")
             sys.exit(1)
@@ -136,6 +143,10 @@ def main():
         print(f"Error: Found leftover tap tags: {leftovers[:10]}")
         sys.exit(1)
 
+    with open(args.output, "w", encoding="utf-8") as f:
+        f.write(final_text)
+
+    print(f"Created '{args.output}' successfully.")
     print("ALL VERIFICATIONS PASSED SUCCESSFULLY!")
     sys.exit(0)
 

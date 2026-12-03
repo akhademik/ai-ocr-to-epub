@@ -115,7 +115,10 @@ def ocr_page(
     if model:
         cmd.extend(["--model", model])
     cmd.extend([
-        "--dangerously-skip-permissions",
+        "--mode",
+        "accept-edits",
+        "--sandbox",
+        "--disable-slash-commands",
         "-p",
         prompt,
     ])

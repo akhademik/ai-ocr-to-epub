@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.bak
 .DS_Store
 output/
 input/

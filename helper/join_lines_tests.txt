@@ -392,3 +392,26 @@ Nhưng hôm qua
 [expect]
 'Cuộc chiến đã kết thúc.'
 Nhưng hôm qua
+
+@@ [moi] sot dau ” dong thoai, khong gop day chuyen qua trang
+[input]
+“Ở đó họ sẽ không biết lai lịch của ông.
+“Tôi thì muốn đi,” tôi nói.
+[page]
+“Ông muốn đi đâu?” anh ta hỏi.
+[page]
+Nhưng không ai đáp.
+[expect]
+“Ở đó họ sẽ không biết lai lịch của ông.
+“Tôi thì muốn đi,” tôi nói.
+“Ông muốn đi đâu?” anh ta hỏi.
+Nhưng không ai đáp.
+
+@@ [moi] qua trang, dong tren khong dau cau, dong duoi la thoai -> KHONG noi
+[input]
+Anh ấy gật đầu
+[page]
+- Ừ, đi thôi.
+[expect]
+Anh ấy gật đầu
+- Ừ, đi thôi.

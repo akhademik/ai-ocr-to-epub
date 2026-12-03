@@ -140,19 +140,24 @@ def correlation(xs, ys):
 
 
 def align(lines, texts):
-    """Ghep dong anh voi dong chu. Tra ve (lines, None) hoac (None, ly_do)."""
+    """Ghep dong anh voi dong chu. Tra ve (lines, texts, None) hoac (None, None, ly_do)."""
     lines = list(lines)
     # so trang co tren anh nhung OCR khong chep
     while len(lines) > len(texts) and lines and min(lines[0][1], lines[-1][1]) < 0.1 * WIDTH:
         del lines[0 if lines[0][1] <= lines[-1][1] else -1]
+    if len(lines) != len(texts) and any(t == "###" for t, _ in texts):
+        # Ky hieu * * * / duong ke thap hon 0.5*height thuong bi loai khoi lines tren anh
+        no_hash = [(t, p) for t, p in texts if t != "###"]
+        if len(lines) == len(no_hash):
+            texts = no_hash
     if len(lines) != len(texts):
-        return None, f"anh {len(lines)} dong, md {len(texts)} dong"
+        return None, None, f"anh {len(lines)} dong, md {len(texts)} dong"
     plain = [(w, len(t)) for (_, w), (t, p) in zip(lines, texts) if p]
     if len(plain) >= 6:
         widths, sizes = zip(*plain)
         if max(sizes) - min(sizes) > 20 and correlation(widths, sizes) < 0.6:
-            return None, "do dai dong tren anh khong khop voi md"
-    return lines, None
+            return None, None, "do dai dong tren anh khong khop voi md"
+    return lines, texts, None
 
 
 def key(s):
@@ -172,16 +177,16 @@ def insert_break(md, above, below):
     return "khong-thay"
 
 
-def find_input_images(input_dir):
-    """Map so trang -> file anh (ho tro page1.jpg, page0001.jpg, page00001.jpg...)."""
-    images = {}
-    if not input_dir.is_dir():
-        return images
-    for p in sorted(input_dir.glob("page*.jpg")):
+def find_page_files(folder, pattern, unpadded_fmt):
+    """Map so trang -> file (ho tro page1.ext, page0001.ext, ...)."""
+    files = {}
+    if not folder.is_dir():
+        return files
+    for p in sorted(folder.glob(pattern)):
         n = page_no(p)
-        if n is not None and (n not in images or p.name == f"page{n}.jpg"):
-            images[n] = p
-    return images
+        if n is not None and (n not in files or p.name == unpadded_fmt.format(n)):
+            files[n] = p
+    return files
 
 
 # ---------------------------------------------------------------- chinh
@@ -199,12 +204,13 @@ def main():
         print("LOI: chua co output/work/pages_clean/ (chay strip_header_footer.py truoc)")
         return 1
 
-    img_map = find_input_images(Path("input"))
+    img_map = find_page_files(Path("input"), "page*.jpg", "page{}.jpg")
+    raw_map = find_page_files(Path("output"), "page*.md", "page{}.md")
     data, errors = {}, []
     for p in pages:
         n = page_no(p)
-        img, raw = img_map.get(n), Path(f"output/page{n}.md")
-        if img is None or not img.exists() or not raw.exists():
+        img, raw = img_map.get(n), raw_map.get(n)
+        if img is None or not img.exists() or raw is None or not raw.exists():
             errors.append(f"trang {n}: thieu anh hoac output/page{n}.md")
             continue
         data[n] = (p, find_lines(img), text_lines(read_lines(raw)))
@@ -219,6 +225,16 @@ def main():
     sample = [full[int((i + 0.5) * len(full) / k)] for i in range(k)]
     book_pitch = median(median(pitches(data[n][1])) for n in sample)
 
+    # Phat hien sach gian doan rong (khoang cach giua cac doan thuong xuat hien nhieu lan tren trang mau)
+    mid_ratios = [
+        g / book_pitch
+        for n in sample
+        for g in pitches(data[n][1])
+        if 1.2 <= g / book_pitch <= 2.3
+    ]
+    para_ratio = median(mid_ratios) if len(mid_ratios) >= max(5, int(len(sample) * 1.5)) else None
+    eff_ratio = max(args.min_ratio, para_ratio * 1.35) if para_ratio else args.min_ratio
+
     found, review, skipped = [], [], []
     for n, (path, lines, texts) in data.items():
         if len(texts) < 2:
@@ -228,8 +244,8 @@ def main():
         unit = median(gaps) if len(gaps) >= 8 else book_pitch
         if not 0.8 <= unit / book_pitch <= 1.25:
             unit = book_pitch
-        big = [g / unit for g in gaps if g / unit >= args.min_ratio - 0.25]
-        lines, why = align(lines, texts)
+        big = [g / unit for g in gaps if g / unit >= eff_ratio - 0.25]
+        lines, aligned_texts, why = align(lines, texts)
         if why:
             if big:
                 skipped.append(f"trang {n}: {why}; co khoang rong x{max(big):.2f}")
@@ -238,11 +254,11 @@ def main():
         changed = False
         for i, g in enumerate(pitches(lines)):
             ratio = g / unit
-            (above, p1), (below, p2) = texts[i], texts[i + 1]
-            if ratio < args.min_ratio - 0.25 or not (p1 and p2):
+            (above, p1), (below, p2) = aligned_texts[i], aligned_texts[i + 1]
+            if ratio < eff_ratio - 0.25 or not (p1 and p2):
                 continue
             info = f"trang {n}: x{ratio:.2f} | {above[-40:]} || {below[:40]}"
-            if ratio < args.min_ratio:
+            if ratio < eff_ratio:
                 review.append(info)
                 continue
             present = {key(x) for x in md}
@@ -257,8 +273,9 @@ def main():
         if changed and not args.dry_run:
             path.write_text("\n".join(md), encoding="utf-8", newline="\n")
 
+    ratio_note = f"Nguong: x{eff_ratio:.2f}" + (f" (gian doan x{para_ratio:.2f})" if para_ratio else "")
     head = [f"Dong thuong: {book_pitch:.1f}px (anh rong {WIDTH}px), lay mau trang {sample}",
-            f"Nguong: x{args.min_ratio}",
+            ratio_note,
             f"{'Se chen' if args.dry_run else 'Da chen'}: {len(found)} | "
             f"Sat nguong: {len(review)} | Can soat tay: {len(skipped)} | Loi: {len(errors)}"]
     report = head + ["", "## CHEN ###", *found, "", "## SAT NGUONG (khong chen)", *review,
